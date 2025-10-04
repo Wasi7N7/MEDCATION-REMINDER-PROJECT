@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Medication Reminder - Full Color Vibes</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    /* === RESET + BASE === */
+    * {
+      box-sizing: border-box;
+      margin: 0; padding: 0;
+      font-family: 'Poppins', sans-serif;
+      user-select: none;
+    }
+    body {
+      background: linear-gradient(135deg, #fceabb, #f8b500, #f54343);
+      min-height: 100vh;
+      color: #222;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 25px;
+      transition: background 0.6s ease, color 0.6s ease;
+      overflow-x: hidden;
+    }
+    body.dark-mode {
+      background: linear-gradient(135deg, #1f1c2c, #928dab, #7b4397);
+      color: #eee;
+    }
+
+    /* === CONTAINER === */
+    .container {
+      background: #fff;
+      max-width: 500px;
+      width: 100%;
+      border-radius: 20px;
+      box-shadow:
+        0 0 10px rgba(255, 255, 255, 0.2),
+        0 20px 40px rgba(0, 0, 0, 0.25);
+      padding: 30px 35px;
+      position: relative;
+      overflow: hidden;
+      animation: fadeInUp 1s ease forwards;
+      transform: translateY(50px);
+      opacity: 0;
+    }
+    body.dark-mode .container {
+      background: #2b2642;
+      box-shadow:
+        0 0 12px rgba(255, 255, 255, 0.4),
+        0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    /* === HEADER === */
+    h1 {
+      font-weight: 800;
+      font-size: 2.4rem;
+      margin-bottom: 30px;
+      text-align: center;
+      background: linear-gradient(90deg, #f54ea2, #ff7676);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: textGlow 3s ease-in-out infinite alternate;
+      letter-spacing: 2px;
+    }
+
+    /* === FORM === */
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    label {
+      font-weight: 600;
+      color: #555;
+      transition: color 0.4s ease;
+    }
+    body.dark-mode label {
+      color: #bbb;
+    }
+    input[type="text"],
+    input[type="time"],
+    textarea {
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 3px solid transparent;
+      font-size: 1.1rem;
+      color: #333;
+      box-shadow: inset 0 0 10px #ff9a9e;
+      background: linear-gradient(145deg, #ffdde1, #ee9ca7);
+      transition:
+        box-shadow 0.3s ease,
+        border-color 0.3s ease,
+        background 0.5s ease,
+        color 0.3s ease;
+      font-weight: 600;
+    }
+    input[type="text"]:focus,
+    input[type="time"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #ff4382;
+      box-shadow:
+        0 0 12px 4px #ff4382,
+        inset 0 0 15px #ff4382;
+      background: #fff0f5;
+      color: #a50d48;
+    }
+    body.dark-mode input[type="text"],
+    body.dark-mode input[type="time"],
+    body.dark-mode textarea {
+      background: linear-gradient(145deg, #6a64ff, #6e8eff);
+      color: #eef4ff;
+      box-shadow: inset 0 0 15px #6e8eff;
+    }
+    body.dark-mode input[type="text"]:focus,
+    body.dark-mode input[type="time"]:focus,
+    body.dark-mode textarea:focus {
+      background: #442f89;
+      color: #f9f6ff;
+      border-color: #aa92ff;
+      box-shadow:
+        0 0 15px 5px #aa92ff,
+        inset 0 0 15px #aa92ff;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    /* === CUSTOM FILE INPUT === */
+    input[type="file"] {
+      display: none;
+    }
+    .custom-file-label {
+      display: inline-block;
+      padding: 14px 20px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      background: linear-gradient(90deg, #ff4382, #ff7676);
+      color: white;
+      border-radius: 15px;
+      cursor: pointer;
+      text-align: center;
+      user-select: none;
+      box-shadow: 0 8px 18px rgba(255, 67, 130, 0.7);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+      width: 100%;
+      max-width: 320px;
+      margin-top: 5px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .custom-file-label:hover {
+      background: linear-gradient(90deg, #f50763, #ff4382);
+      box-shadow: 0 12px 28px rgba(245, 7, 99, 0.9);
+    }
+
+    /* === BUTTONS === */
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 15px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      padding: 14px 0;
+      color: white;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      transition:
+        background 0.3s ease,
+        box-shadow 0.3s ease,
+        transform 0.15s ease;
+      box-shadow: 0 8px 18px rgba(245, 41, 119, 0.6);
+      user-select: none;
+      filter: drop-shadow(0 0 6px #f52977);
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+    }
+    button::before {
+      content: "";
+      position: absolute;
+      top: -60%;
+      left: -40%;
+      width: 200%;
+      height: 220%;
+      background: linear-gradient(45deg, #ff77a9, #f54ea2, #ff7676, #ffaf7b);
+      opacity: 0.3;
+      transform: rotate(25deg);
+      transition: opacity 0.3s ease;
+      z-index: -1;
+    }
+    button:hover::before {
+      opacity: 0.7;
+    }
+    button:focus-visible {
+      outline: 3px solid #ff4382;
+      outline-offset: 3px;
+    }
+    button:active {
+      transform: scale(0.95);
+    }
+
+    #alarmForm > button[type="submit"] {
+      background: #ff4382;
+      box-shadow: 0 8px 22px rgba(255, 67, 130, 0.8);
+      letter-spacing: 2px;
+    }
+    #alarmForm > button[type="submit"]:hover {
+      background: #f50763;
+      box-shadow: 0 12px 32px rgba(245, 7, 99, 1);
+    }
+    body.dark-mode #alarmForm > button[type="submit"] {
+      background: #bb86fc;
+      box-shadow: 0 8px 22px rgba(187, 134, 252, 0.8);
+      color: #220045;
+      filter: drop-shadow(0 0 8px #bb86fc);
+    }
+    body.dark-mode #alarmForm > button[type="submit"]:hover {
+      background: #9d6ff9;
+      box-shadow: 0 12px 32px rgba(157, 111, 249, 1);
+      color: #fff;
+    }
+
+    /* Delete alarm buttons */
+    .delete-alarm {
+      background: #ff4d4d;
+      font-size: 0.95rem;
+      padding: 6px 15px;
+      font-weight: 700;
+      box-shadow: 0 5px 14px rgba(255, 77, 77, 0.7);
+      letter-spacing: 1.2px;
+    }
+    .delete-alarm:hover {
+      background: #d02a2a;
+      box-shadow: 0 8px 24px rgba(208, 42, 42, 0.95);
+      transform: scale(1.05);
+    }
+
+    /* Theme toggle */
+    #themeToggle {
+      background: #fbb034;
+      margin: 30px auto 0;
+      width: 180px;
+      display: block;
+      box-shadow: 0 8px 22px rgba(251, 176, 52, 0.8);
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #4b2800;
+      filter: drop-shadow(0 0 6px #fbb034);
+    }
+    #themeToggle:hover {
+      background: #ffcc00;
+      box-shadow: 0 14px 40px rgba(255, 204, 0, 0.95);
+    }
+    body.dark-mode #themeToggle {
+      background: #6a5af9;
+      color: #e4dbff;
+      filter: drop-shadow(0 0 8px #8a7fff);
+      box-shadow: 0 8px 26px rgba(106, 90, 249, 0.9);
+    }
+    body.dark-mode #themeToggle:hover {
+      background: #847eff;
+      color: #fff;
+      box-shadow: 0 14px 48px rgba(132, 126, 255, 1);
+    }
+
+    /* === ALARM LIST === */
+    #alarmList {
+      margin-top: 35px;
+      list-style: none;
+      max-height: 230px;
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    #alarmList li {
+      background: linear-gradient(135deg, #ff94a1, #ff5c8d);
+      border-radius: 18px;
+      margin-bottom: 16px;
+      padding: 18px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: white;
+      font-weight: 700;
+      font-size: 1.1rem;
+      box-shadow: 0 6px 14px rgba(255, 92, 141, 0.8);
+      cursor: default;
+      position: relative;
+      animation: pulseGlow 2.6s ease-in-out infinite alternate;
+      transition: transform 0.3s ease;
+    }
+    #alarmList li:hover {
+      transform: scale(1.03);
+      box-shadow: 0 10px 22px rgba(255, 92, 141, 1);
+    }
+    #alarmList li.dark-mode {
+      background: linear-gradient(135deg, #7868e6, #bda0ff);
+      box-shadow: 0 6px 14px rgba(189, 160, 255, 0.8);
+      color: #fff;
+    }
+
+    /* === QUOTE POPUP === */
+    #quoteSection {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: linear-gradient(135deg, #ff5f6d, #ffc371);
+      box-shadow: 0 12px 28px rgba(255, 113, 113, 0.8);
+      border-radius: 25px;
+      padding: 30px 40px;
+      color: #fff;
+      font-size: 1.3rem;
+      font-weight: 800;
+      text-align: center;
+      width: 80%;
+      max-width: 450px;
+      z-index: 9999;
+      pointer-events: none;
+      user-select: none;
+      opacity: 0;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      box-shadow:
+        0 10px 30px rgba(255, 95, 109, 0.7),
+        0 0 25px rgba(255, 195, 113, 0.8);
+    }
+    #quoteSection.show {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+      animation: bounceIn 0.5s ease forwards;
+    }
+
+    /* Quote text */
+    #quoteText {
+      margin-bottom: 25px;
+      letter-spacing: 1.1px;
+      line-height: 1.3;
+    }
+
+    /* Quote Buttons */
+    #snoozeButton, #stopButton {
+      cursor: pointer;
+      background: #ff4b2b;
+      border-radius: 50px;
+      padding: 14px 30px;
+      color: white;
+      font-weight: 700;
+      font-size: 1rem;
+      margin: 0 15px;
+      box-shadow: 0 8px 25px rgba(255, 75, 43, 0.8);
+      transition: background 0.3s ease, transform 0.2s ease;
+      user-select: none;
+      outline-offset: 3px;
+      outline: none;
+      border: none;
+      filter: drop-shadow(0 0 12px #ff4b2b);
+    }
+    #snoozeButton:hover, #stopButton:hover {
+      background: #ff1f00;
+      box-shadow: 0 12px 35px rgba(255, 31, 0, 1);
+      transform: scale(1.1);
+    }
+    #snoozeButton:active, #stopButton:active {
+      transform: scale(0.95);
+    }
+
+    /* === SCROLLBAR === */
+    #alarmList::-webkit-scrollbar {
+      width: 8px;
+    }
+    #alarmList::-webkit-scrollbar-thumb {
+      background: #ff4382;
+      border-radius: 10px;
+      box-shadow: 0 0 4px rgba(255, 67, 130, 0.8);
+    }
+    body.dark-mode #alarmList::-webkit-scrollbar-thumb {
+      background: #bb86fc;
+      box-shadow: 0 0 6px rgba(187, 134, 252, 0.9);
+    }
+
+    /* === ANIMATIONS === */
+    @keyframes fadeInUp {
+      from {
+        transform: translateY(50px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    @keyframes textGlow {
+      0% {
+        text-shadow: 0 0 5px #ff4382, 0 0 10px #ff4382, 0 0 20px #ff4382;
+      }
+      100% {
+        text-shadow: 0 0 15px #ff7676, 0 0 30px #ff7676, 0 0 50px #ff7676;
+      }
+    }
+    @keyframes pulseGlow {
+      0% {
+        box-shadow: 0 6px 14px rgba(255, 92, 141, 0.8);
+      }
+      100% {
+        box-shadow: 0 12px 24px rgba(255, 92, 141, 1);
+      }
+    }
+    @keyframes bounceIn {
+      0% {
+        transform: translate(-50%, -50%) scale(0.7);
+        opacity: 0;
+      }
+      60% {
+        transform: translate(-50%, -50%) scale(1.05);
+        opacity: 1;
+      }
+      80% {
+        transform: translate(-50%, -50%) scale(0.95);
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" role="main" aria-label="Medication Reminder Application">
+    <h1>Medication Reminder</h1>
+    <form id="alarmForm" aria-describedby="formDesc">
+      <p id="formDesc" class="sr-only">Add a medication alarm with name, time, instructions, and ringtone</p>
+      <label for="medicationName">Medication Name</label>
+      <input type="text" id="medicationName" placeholder="e.g. Paracetamol" required />
+
+      <label for="alarmTime">Alarm Time</label>
+      <input type="time" id="alarmTime" required />
+
+      <label for="instructions">Instructions</label>
+      <textarea id="instructions" placeholder="Take after meals" required></textarea>
+
+      <label for="ringtone">Select Ringtone (MP3)</label>
+      <!-- Hidden real file input -->
+      <input type="file" id="ringtone" accept="audio/mp3" required />
+      <!-- Styled label as button -->
+      <label for="ringtone" class="custom-file-label" id="fileLabel">Choose Ringtone</label>
+
+      <button type="submit" aria-label="Add Alarm">Add Alarm</button>
+    </form>
+
+    <ul id="alarmList" aria-live="polite" aria-relevant="additions"></ul>
+
+    <button id="themeToggle" aria-pressed="false" aria-label="Toggle dark mode">Toggle Dark Mode</button>
+
+    <section id="quoteSection" role="alert" aria-live="assertive" aria-atomic="true" aria-hidden="true">
+      <p id="quoteText"></p>
+      <button id="snoozeButton" aria-label="Snooze Alarm">Snooze</button>
+      <button id="stopButton" aria-label="Stop Alarm">Stop</button>
+    </section>
+  </div>
+
+  <script>
+    // MOTIVATIONAL QUOTES ARRAY
+    const quotes = [
+      "Believe you can and you're halfway there.",
+      "Every day is a new beginning.",
+      "Your limitation—it's only your imagination.",
+      "Push yourself, because no one else is going to do it for you.",
+      "Great things never come from comfort zones."
+    ];
+
+    function getRandomQuote() {
+      return quotes[Math.floor(Math.random() * quotes.length)];
+    }
+
+    // FILE INPUT LABEL UPDATE
+    const fileInput = document.getElementById('ringtone');
+    const fileLabel = document.getElementById('fileLabel');
+
+    fileInput.addEventListener('change', () => {
+      const fileName = fileInput.files.length > 0 ? fileInput.files[0].name : 'Choose Ringtone';
+      fileLabel.textContent = fileName;
+    });
+
+    // ADD ALARM FUNCTION
+    function addAlarm(event) {
+      event.preventDefault();
+      const alarms = getAlarms();
+
+      if (alarms.length >= 3) {
+        alert("You can only set a maximum of 3 alarms.");
+        return;
+      }
+
+      const medicationName = document.getElementById('medicationName').value.trim();
+      const alarmTime = document.getElementById('alarmTime').value;
+      const instructions = document.getElementById('instructions').value.trim();
+      const ringtoneFile = fileInput.files[0];
+
+      if (!ringtoneFile) {
+        alert("Please select an MP3 file for the ringtone.");
+        return;
+      }
+
+      const alarm = {
+        medicationName,
+        alarmTime,
+        instructions,
+        ringtone: URL.createObjectURL(ringtoneFile)
+      };
+
+      saveAlarm(alarm);
+      renderAlarms();
+      document.getElementById('alarmForm').reset();
+      fileLabel.textContent = 'Choose Ringtone'; // reset label text
+    }
+
+    // LOCAL STORAGE FUNCTIONS
+    function saveAlarm(alarm) {
+      const alarms = getAlarms();
+      alarms.push(alarm);
+      localStorage.setItem('alarms', JSON.stringify(alarms));
+    }
+    function getAlarms() {
+      return JSON.parse(localStorage.getItem('alarms')) || [];
+    }
+
+    // RENDER ALARMS
+    function renderAlarms() {
+      const alarmList = document.getElementById('alarmList');
+      alarmList.innerHTML = '';
+
+      const alarms = getAlarms();
+
+      alarms.forEach((alarm, index) => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <span><strong>${alarm.medicationName}</strong> - ${alarm.alarmTime}</span>
+          <span>${alarm.instructions}</span>
+          <button class="delete-alarm" onclick="deleteAlarm(${index})" aria-label="Delete alarm for ${alarm.medicationName}">Delete</button>
+        `;
+
+        if (document.body.classList.contains('dark-mode')) {
+          li.classList.add('dark-mode');
+        }
+
+        alarmList.appendChild(li);
+      });
+    }
+
+    function deleteAlarm(index) {
+      const alarms = getAlarms();
+      alarms.splice(index, 1);
+      localStorage.setItem('alarms', JSON.stringify(alarms));
+      renderAlarms();
+    }
+
+    // ALARM CHECKING
+    let currentAlarmAudio = null;
+
+    function checkAlarms() {
+      const now = new Date();
+      const currentTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+
+      const alarms = getAlarms();
+
+      alarms.forEach((alarm, index) => {
+        if (currentTime === alarm.alarmTime) {
+          playAlarmSound(alarm.ringtone);
+          showQuotePopup(getRandomQuote());
+          sendCommandToNodeMCU(index + 1);
+          showNotification(index + 1, alarm.medicationName);
+        }
+      });
+    }
+
+    // ALARM SOUND
+    function playAlarmSound(ringtone) {
+      if (currentAlarmAudio) {
+        currentAlarmAudio.pause();
+      }
+      currentAlarmAudio = new Audio(ringtone);
+      currentAlarmAudio.loop = true;
+      currentAlarmAudio.play();
+    }
+    function stopAlarmSound() {
+      if (currentAlarmAudio) {
+        currentAlarmAudio.pause();
+        currentAlarmAudio.currentTime = 0;
+        currentAlarmAudio = null;
+      }
+      hideQuotePopup();
+    }
+
+    // COMMAND TO ESP
+    // Replace YOUR_ESP_IP with your ESP device IP
+    function sendCommandToNodeMCU(servoNumber) {
+      fetch(`http://YOUR_ESP_IP/control?servo=${servoNumber}`)
+        .then(() => console.log(`Command sent to servo ${servoNumber}`))
+        .catch(e => console.error('Error sending command:', e));
+    }
+
+    // QUOTE POPUP CONTROLS
+    const quoteSection = document.getElementById('quoteSection');
+    const quoteText = document.getElementById('quoteText');
+    const snoozeBtn = document.getElementById('snoozeButton');
+    const stopBtn = document.getElementById('stopButton');
+
+    function showQuotePopup(quote) {
+      quoteText.textContent = quote;
+      quoteSection.classList.add('show');
+      quoteSection.setAttribute('aria-hidden', 'false');
+    }
+    function hideQuotePopup() {
+      quoteSection.classList.remove('show');
+      quoteSection.setAttribute('aria-hidden', 'true');
+    }
+
+    snoozeBtn.addEventListener('click', () => {
+      stopAlarmSound();
+      setTimeout(checkAlarms, 5 * 60 * 1000); // 5 minutes snooze
+    });
+
+    stopBtn.addEventListener('click', () => {
+      stopAlarmSound();
+    });
+
+    // NOTIFICATIONS
+    function showNotification(servoNumber, medicationName) {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        const notification = new Notification('Medication Reminder', {
+          body: `Time to take your ${medicationName}.`,
+          actions: [
+            { action: 'stop', title: 'Stop' },
+            { action: 'snooze', title: 'Snooze' }
+          ],
+          vibrate: [200, 100, 200],
+          badge: 'https://cdn-icons-png.flaticon.com/512/3105/3105803.png',
+          icon: 'https://cdn-icons-png.flaticon.com/512/3105/3105803.png'
+        });
+
+        notification.onclick = () => {
+          window.focus();
+          stopAlarmSound();
+        };
+        notification.addEventListener('action', event => {
+          if (event.action === 'stop') stopAlarmSound();
+          else if (event.action === 'snooze') {
+            stopAlarmSound();
+            setTimeout(checkAlarms, 5 * 60 * 1000);
+          }
+        });
+      }
+    }
+    function requestNotificationPermission() {
+      if ('Notification' in window) {
+        Notification.requestPermission().then(permission => {
+          if (permission === 'granted') console.log('Notification permission granted.');
+        });
+      }
+    }
+
+    // THEME TOGGLE
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      if (document.body.classList.contains('dark-mode')) {
+        themeToggle.setAttribute('aria-pressed', 'true');
+      } else {
+        themeToggle.setAttribute('aria-pressed', 'false');
+      }
+      renderAlarms();
+    });
+
+    // INIT
+    document.getElementById('alarmForm').addEventListener('submit', addAlarm);
+    renderAlarms();
+    requestNotificationPermission();
+    setInterval(checkAlarms, 60 * 1000);
+
+    // Animation on container after load
+    window.onload = () => {
+      document.querySelector('.container').style.opacity = 1;
+      document.querySelector('.container').style.transform = 'translateY(0)';
+    };
+  </script>
+</body>
+</html>
